@@ -1,316 +1,524 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fr">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta
-      name="description"
-      content="Eddy Market, la marketplace des commerçants d'Haïti et de la République dominicaine."
-    />
-    <meta name="theme-color" content="#f8f7f2" />
-    <title>Eddy Market — Le commerce des Caraïbes</title>
-    <link
-      rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%231b765d'/%3E%3Ctext x='10' y='30' font-family='Arial' font-size='29' font-weight='bold' fill='white'%3Ee%3C/text%3E%3C/svg%3E"
-    />
-    <link rel="stylesheet" href="./styles.css" />
-    <script src="./app.js" defer></script>
-  </head>
-  <body>
-    <div class="announcement">
-      <span class="announcement-dot"></span>
-      Une seule marketplace, deux îles, mille belles découvertes
-      <span class="announcement-sparkle" aria-hidden="true">✳</span>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080a12">
+<title>EDDY MARKET — Le shopping, autrement</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&family=Orbitron:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#080a12;--panel:#101522;--panel2:#171e2d;--line:rgba(255,255,255,.09);--white:#f7f8fc;--muted:#9ca6b9;--cyan:#54d7f5;--violet:#a78bfa;--gold:#f4c875;--radius:22px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--white);font-family:"DM Sans",sans-serif;overflow-x:hidden}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+.container{width:min(1180px,92%);margin-inline:auto}
+.topbar{height:76px;position:sticky;top:0;z-index:50;background:rgba(8,10,18,.88);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+.nav{height:100%;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.brand{font-family:Orbitron,sans-serif;font-weight:800;letter-spacing:1.2px;font-size:20px;white-space:nowrap}
+.brand span{color:var(--cyan)}
+.navlinks{display:flex;align-items:center;gap:30px;color:#c3cada;font-size:13px}
+.navlinks a:hover{color:var(--cyan)}
+.nav-actions{display:flex;align-items:center;gap:10px}
+.btn{border:1px solid transparent;border-radius:999px;padding:12px 19px;font-weight:800;font-size:12px;transition:.2s}
+.btn:hover{transform:translateY(-2px)}
+.btn-primary{background:linear-gradient(110deg,var(--cyan),#9b8cff);color:#071018}
+.btn-ghost{background:rgba(255,255,255,.04);border-color:var(--line);color:white}
+.menu-toggle{display:none;background:none;border:0;color:white;font-size:24px}
+.hero{padding:64px 0 48px;display:grid;grid-template-columns:1fr 1.05fr;gap:48px;align-items:center}
+.kicker{color:var(--cyan);font-size:10px;letter-spacing:3px;font-weight:800;text-transform:uppercase;margin-bottom:18px}
+.hero h1{font-family:"Playfair Display",serif;font-size:clamp(42px,5.3vw,70px);line-height:1.04;letter-spacing:-1.8px;max-width:570px}
+.hero h1 em{font-style:normal;color:var(--cyan)}
+.hero-copy{color:var(--muted);font-size:15px;line-height:1.8;max-width:470px;margin:22px 0 27px}
+.hero-ctas{display:flex;gap:12px;flex-wrap:wrap}
+.hero-note{margin-top:30px;color:#79859b;font-size:11px;display:flex;align-items:center;gap:9px}
+.hero-note:before{content:"";width:26px;height:1px;background:var(--cyan)}
+.hero-gallery{height:440px;display:grid;grid-template-columns:1.08fr .92fr;grid-template-rows:1fr 1fr;gap:13px}
+.gallery-tile{position:relative;overflow:hidden;border-radius:24px;background:var(--panel2);border:1px solid var(--line);isolation:isolate}
+.gallery-tile:first-child{grid-row:span 2}
+.gallery-tile img{width:100%;height:100%;object-fit:cover;transition:transform .7s}
+.gallery-tile:hover img{transform:scale(1.06)}
+.gallery-tile:after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,rgba(4,7,14,.85));z-index:0}
+.tile-caption{position:absolute;left:19px;bottom:18px;z-index:1}
+.tile-caption small{display:block;color:#d6deea;font-size:9px;letter-spacing:2px;text-transform:uppercase;margin-bottom:5px}
+.tile-caption strong{font-size:18px}
+.gallery-pill{position:absolute;top:15px;right:15px;z-index:2;padding:8px 11px;border:1px solid rgba(255,255,255,.25);background:rgba(8,10,18,.45);backdrop-filter:blur(10px);border-radius:99px;font-size:9px;letter-spacing:1px}
+.section{padding:38px 0 45px}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:22px}
+.section-eyebrow{font-size:9px;letter-spacing:2.5px;color:var(--cyan);font-weight:800;text-transform:uppercase;margin-bottom:9px}
+.section-title{font-family:"Playfair Display",serif;font-size:clamp(27px,3vw,38px);line-height:1.1}
+.section-sub{font-size:12px;color:var(--muted);margin-top:8px}
+.text-link{color:var(--cyan);font-size:11px;font-weight:800}
+.category-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
+.category-card{height:225px;position:relative;border-radius:19px;overflow:hidden;border:1px solid var(--line);background:var(--panel2);cursor:pointer}
+.category-card img{width:100%;height:100%;object-fit:cover;transition:.6s}
+.category-card:hover img{transform:scale(1.07)}
+.category-card:after{content:"";position:absolute;inset:25% 0 0;background:linear-gradient(transparent,rgba(3,6,12,.88))}
+.category-info{position:absolute;left:17px;right:15px;bottom:16px;z-index:1}
+.category-info span{font-size:9px;color:#d7deea;letter-spacing:1.7px;text-transform:uppercase}
+.category-info h3{font-size:20px;margin-top:4px}
+.products-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.filter{border:1px solid var(--line);background:rgba(255,255,255,.035);color:#c7cfdd;padding:9px 14px;border-radius:99px;font-size:10px}
+.filter.active,.filter:hover{background:rgba(84,215,245,.13);border-color:rgba(84,215,245,.5);color:var(--cyan)}
+.product-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px}
+.product-card{min-width:0;border:1px solid var(--line);border-radius:18px;background:var(--panel);overflow:hidden;transition:.25s}
+.product-card:hover{transform:translateY(-5px);border-color:rgba(84,215,245,.35);box-shadow:0 16px 40px rgba(0,0,0,.22)}
+.product-photo{height:225px;position:relative;background:var(--panel2);overflow:hidden}
+.product-photo img{width:100%;height:100%;object-fit:cover;transition:.5s}
+.product-card:hover .product-photo img{transform:scale(1.05)}
+.product-tag{position:absolute;top:12px;left:12px;background:rgba(8,10,18,.78);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:99px;padding:6px 9px;font-size:8px;letter-spacing:1px;text-transform:uppercase}
+.product-body{padding:14px}
+.product-category{font-size:9px;color:var(--cyan);text-transform:uppercase;letter-spacing:1.5px}
+.product-body h3{font-size:13px;margin:7px 0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.product-description{font-size:10px;color:var(--muted);line-height:1.5;min-height:30px}
+.product-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:13px}
+.product-price{font-size:15px;font-weight:800}
+.product-buy{border:0;border-radius:9px;background:rgba(84,215,245,.13);color:var(--cyan);padding:9px 11px;font-size:10px;font-weight:800}
+.empty-state{grid-column:1/-1;padding:45px 20px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:18px}
+.seller-strip{margin:34px auto 65px;padding:27px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:25px}
+.seller-strip .kicker{margin-bottom:7px}
+.seller-strip h2{font-family:"Playfair Display",serif;font-size:29px;margin-bottom:7px}
+.seller-strip p{font-size:12px;color:var(--muted);line-height:1.65;max-width:680px}
+.seller-strip .btn{flex-shrink:0}
+.benefit-row{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;padding-bottom:65px}
+.benefit{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:20px}
+.benefit-icon{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:rgba(84,215,245,.1);color:var(--cyan);font-size:16px;margin-bottom:13px}
+.benefit h3{font-size:13px;margin-bottom:6px}
+.benefit p{font-size:11px;color:var(--muted);line-height:1.6}
+.footer{border-top:1px solid var(--line);padding:28px 0;color:#7e899e;font-size:10px}
+.footer-inner{display:flex;align-items:center;justify-content:space-between;gap:15px}
+.footer strong{font-family:Orbitron,sans-serif;color:white;font-size:12px}
+.page{display:none;min-height:65vh;padding:38px 0 70px}
+.page.active{display:block}
+.page-title{font-family:"Playfair Display",serif;font-size:34px;margin-bottom:8px}
+.page-lead{color:var(--muted);font-size:12px;margin-bottom:25px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:18px}
+.panel h2{font-size:16px;margin-bottom:17px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.field{display:flex;flex-direction:column;gap:7px;margin-bottom:12px}
+.field.full{grid-column:1/-1}
+.field label{font-size:10px;color:#c4ccda}
+.field input,.field textarea,.field select,.modal input{width:100%;background:#0b101c;color:white;border:1px solid var(--line);border-radius:10px;padding:12px;outline:none}
+.field textarea{min-height:78px;resize:vertical}
+.field input:focus,.field textarea:focus,.field select:focus,.modal input:focus{border-color:var(--cyan)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.stat{padding:17px;border-radius:15px;background:var(--panel);border:1px solid var(--line)}
+.stat small{display:block;color:var(--muted);font-size:10px;margin-bottom:7px}
+.stat strong{font-size:22px}
+.seller-product-list{display:grid;gap:10px}
+.seller-product{display:flex;align-items:center;gap:13px;padding:10px;background:#0b101c;border:1px solid var(--line);border-radius:12px}
+.seller-product img{width:58px;height:58px;object-fit:cover;border-radius:9px}
+.seller-product-info{flex:1;min-width:0}
+.seller-product-info strong{display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seller-product-info small{color:var(--muted);font-size:10px}
+.delete-btn{background:rgba(255,90,110,.12);color:#ff8793;border:1px solid rgba(255,90,110,.2);border-radius:8px;padding:8px 10px;font-size:10px}
+.shop-head{padding:27px;border-radius:19px;background:linear-gradient(120deg,#151e31,#111426);border:1px solid var(--line);margin-bottom:25px}
+.shop-head p{color:var(--muted);font-size:12px;margin-top:7px}
+.modal-backdrop{display:none;position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.76);backdrop-filter:blur(9px);align-items:center;justify-content:center;padding:18px}
+.modal-backdrop.open{display:flex}
+.modal{width:min(420px,100%);background:#111827;border:1px solid var(--line);border-radius:20px;padding:25px;box-shadow:0 25px 90px rgba(0,0,0,.5)}
+.modal-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.modal h2{font-family:"Playfair Display",serif;font-size:27px}
+.modal p{color:var(--muted);font-size:11px;line-height:1.6;margin-bottom:18px}
+.modal-close{background:transparent;color:white;border:0;font-size:23px;padding:0 5px}
+.modal .btn{width:100%;margin-top:7px}
+.modal-switch{text-align:center;margin-top:15px;color:var(--muted);font-size:11px}
+.modal-switch button{background:none;border:0;color:var(--cyan);font-weight:800}
+.toast{position:fixed;right:18px;bottom:18px;z-index:150;max-width:min(360px,90vw);padding:13px 17px;border-radius:12px;background:#172236;border:1px solid rgba(84,215,245,.3);color:white;font-size:12px;box-shadow:0 10px 35px #0008;display:none}
+.toast.show{display:block}
+.loading{color:var(--muted);font-size:12px;padding:20px 0}
+@media(max-width:900px){.hero{grid-template-columns:1fr;gap:30px;padding-top:45px}.hero-gallery{height:390px}.product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.category-card{height:190px}}
+@media(max-width:650px){.topbar{height:66px}.brand{font-size:16px}.navlinks{display:none;position:absolute;top:66px;left:0;right:0;background:#0d1220;padding:18px 5%;border-bottom:1px solid var(--line);flex-direction:column;align-items:flex-start;gap:17px}.navlinks.open{display:flex}.nav-actions .btn{padding:9px 12px;font-size:10px}.menu-toggle{display:block}.hero{padding:36px 0 25px}.hero h1{font-size:43px}.hero-copy{font-size:13px;margin:16px 0 21px}.hero-gallery{height:320px;gap:8px}.gallery-tile{border-radius:16px}.tile-caption{left:12px;bottom:12px}.tile-caption strong{font-size:14px}.tile-caption small{font-size:7px}.section{padding:25px 0 30px}.section-head{align-items:start}.category-grid{grid-template-columns:repeat(2,1fr);gap:10px}.category-card{height:165px;border-radius:15px}.category-info{left:12px;bottom:12px}.category-info h3{font-size:16px}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.product-photo{height:165px}.product-body{padding:11px}.product-body h3{font-size:12px}.product-description{font-size:9px}.product-price{font-size:13px}.product-buy{padding:8px;font-size:9px}.seller-strip{align-items:flex-start;flex-direction:column;margin:25px auto 45px;padding:23px 0}.seller-strip h2{font-size:25px}.benefit-row{grid-template-columns:1fr;gap:10px;padding-bottom:40px}.stats{grid-template-columns:1fr 1fr}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.footer-inner{align-items:flex-start;flex-direction:column}.page-title{font-size:29px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="container nav">
+    <a class="brand" href="#home" onclick="goHome()">EDDY <span>MARKET</span></a>
+    <nav class="navlinks" id="navLinks">
+      <a href="#home" onclick="goHome()">Accueil</a>
+      <a href="#products" onclick="goProducts()">Produits</a>
+      <a href="#categories" onclick="goCategories()">Catégories</a>
+      <a href="#seller" onclick="goSeller()">Vendre</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="btn btn-ghost" id="accountButton" onclick="openAccount()">Connexion</button>
+      <button class="btn btn-primary" id="dashboardButton" style="display:none" onclick="goDashboard()">Mon espace</button>
+      <button class="menu-toggle" onclick="toggleMenu()" aria-label="Menu">☰</button>
     </div>
+  </div>
+</header>
 
-    <header class="site-header">
-      <a class="brand" href="#" aria-label="Eddy Market, accueil">
-        <span class="brand-mark" aria-hidden="true">e</span>
-        <span>eddy<span class="brand-light">market</span></span>
-      </a>
-
-      <nav class="main-nav" aria-label="Navigation principale">
-        <a class="nav-link active" href="#decouvrir">Découvrir</a>
-        <a class="nav-link" href="#categories">Catégories</a>
-        <a class="nav-link" href="#vendeurs">Pour les vendeurs</a>
-      </nav>
-
-      <div class="header-actions">
-        <label class="country-select">
-          <span class="sr-only">Choisir un pays</span>
-          <span class="country-flag" aria-hidden="true">🇩🇴</span>
-          <select id="countrySelect" aria-label="Pays de livraison">
-            <option value="do">République dominicaine</option>
-            <option value="ht">Haïti</option>
-          </select>
-          <span class="chevron" aria-hidden="true">⌄</span>
-        </label>
-        <button class="icon-button" type="button" aria-label="Ouvrir le panier">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M3 4h2l2.1 10.2a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 1.9-1.4L21 8H6" />
-            <circle cx="10" cy="20" r="1" />
-            <circle cx="18" cy="20" r="1" />
-          </svg>
-          <span class="cart-count">0</span>
-        </button>
-        <button class="button button-dark header-login" type="button" data-view="dashboard">
-          Mon espace <span aria-hidden="true">↗</span>
-        </button>
-        <button class="menu-button" type="button" aria-label="Ouvrir le menu" aria-expanded="false">
-          <span></span><span></span>
-        </button>
+<main id="homePage">
+  <section class="container hero" id="home">
+    <div class="hero-content">
+      <div class="kicker">Découvrez. Choisissez. Profitez.</div>
+      <h1>Bienvenue dans Eddy Market une <em>nouvelle dimension.</em></h1>
+      <p class="hero-copy">Mode, maison, beauté et technologie : découvrez des produits sélectionnés auprès de boutiques réunies dans un seul univers.</p>
+      <div class="hero-ctas">
+        <button class="btn btn-primary" onclick="goProducts()">Explorer les produits ↗</button>
+        <button class="btn btn-ghost" onclick="goSeller()">Devenir vendeur</button>
       </div>
-    </header>
-
-    <main id="marketplaceView">
-      <section class="hero section-shell" id="decouvrir">
-        <div class="hero-copy">
-          <div class="eyebrow"><span class="eyebrow-line"></span> LE MARCHÉ PREND UN NOUVEAU SOUFFLE</div>
-          <h1>Les belles choses<br />de chez nous<span class="period">.</span></h1>
-          <p class="hero-description">
-            Des créateurs, des saveurs et des petites entreprises d'Haïti et de la République dominicaine.
-            Tout ce qu'on aime, réuni au même endroit.
-          </p>
-          <div class="hero-actions">
-            <a class="button button-dark button-large" href="#produits">
-              Explorer la marketplace <span aria-hidden="true">↗</span>
-            </a>
-            <a class="text-link" href="#vendeurs">Je suis vendeur <span aria-hidden="true">→</span></a>
-          </div>
-          <div class="hero-note">
-            <div class="avatar-stack" aria-hidden="true">
-              <span class="avatar avatar-one">M</span>
-              <span class="avatar avatar-two">J</span>
-              <span class="avatar avatar-three">A</span>
-              <span class="avatar avatar-plus">+</span>
-            </div>
-            <span><strong>Des vendeurs d'ici.</strong> Une communauté qui grandit.</span>
-          </div>
-        </div>
-
-        <div class="hero-art" aria-label="Sélection de produits locaux">
-          <div class="hero-orbit orbit-one"></div>
-          <div class="hero-orbit orbit-two"></div>
-          <div class="hero-stamp">FAIT<br />AVEC<br />AMOUR <span>♥</span></div>
-          <div class="hero-product product-coffee">
-            <div class="product-art coffee-art"><span>☕</span><i>CAFÉ<br />PÉTION</i></div>
-            <div class="floating-label"><span class="label-spark">✳</span> Petites séries,<br />grande fierté</div>
-          </div>
-          <div class="hero-product product-bag">
-            <div class="product-art bag-art"><span>👜</span></div>
-            <div class="mini-tag"><span>✳</span> FAIT MAIN</div>
-          </div>
-          <div class="hero-product product-fruit">
-            <div class="product-art fruit-art"><span>🥭</span><span>🍋</span><span>🥥</span></div>
-          </div>
-          <div class="hero-sun"></div>
-          <div class="hero-caption"><span class="caption-line"></span> L'ART DE VIVRE CARIBÉEN</div>
-        </div>
-      </section>
-
-      <section class="trust-strip" aria-label="Avantages Eddy Market">
-        <div class="trust-item"><span class="trust-icon">✳</span><span><strong>Local d'abord</strong><small>Des entreprises des Caraïbes</small></span></div>
-        <span class="trust-divider"></span>
-        <div class="trust-item"><span class="trust-icon trust-icon-round">↗</span><span><strong>Achat en confiance</strong><small>Paiement en ligne ou à la livraison</small></span></div>
-        <span class="trust-divider"></span>
-        <div class="trust-item"><span class="trust-icon trust-icon-box">□</span><span><strong>Livraison à votre porte</strong><small>Par des partenaires locaux</small></span></div>
-        <span class="trust-divider"></span>
-        <div class="trust-item trust-country"><span class="flags">🇭🇹 🇩🇴</span><span><strong>Deux pays, un marché</strong><small>Haïti & République dominicaine</small></span></div>
-      </section>
-
-      <section class="category-section section-shell" id="categories">
-        <div class="section-heading">
-          <div>
-            <div class="eyebrow"><span class="eyebrow-line"></span> À VOUS DE CHOISIR</div>
-            <h2>Un peu de tout.<br /><span>Beaucoup de chez nous.</span></h2>
-          </div>
-          <a href="#produits" class="text-link desktop-link">Toutes les catégories <span aria-hidden="true">→</span></a>
-        </div>
-        <div class="category-list" role="group" aria-label="Filtrer par catégorie">
-          <button class="category-card category-all selected" type="button" data-category="all">
-            <span class="category-icon">✳</span><span>Tout découvrir</span><small>Le meilleur d'ici</small>
-          </button>
-          <button class="category-card category-food" type="button" data-category="Gastronomie">
-            <span class="category-icon">🥭</span><span>Gastronomie</span><small>Saveurs locales</small>
-          </button>
-          <button class="category-card category-style" type="button" data-category="Mode">
-            <span class="category-icon">🧵</span><span>Mode & accessoires</span><small>Pièces uniques</small>
-          </button>
-          <button class="category-card category-beauty" type="button" data-category="Beauté">
-            <span class="category-icon">🌿</span><span>Beauté & bien-être</span><small>Naturellement vous</small>
-          </button>
-          <button class="category-card category-home" type="button" data-category="Maison">
-            <span class="category-icon">🏺</span><span>Maison & déco</span><small>Une touche d'ici</small>
-          </button>
-        </div>
-      </section>
-
-      <section class="products-section section-shell" id="produits">
-        <div class="section-heading product-heading">
-          <div>
-            <div class="eyebrow"><span class="eyebrow-line"></span> SÉLECTION DE LA SEMAINE</div>
-            <h2>De bonnes trouvailles,<br /><span>de vraies histoires.</span></h2>
-          </div>
-          <div class="product-tools">
-            <label class="search-box">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m16 16 4 4"></path></svg>
-              <span class="sr-only">Rechercher un produit</span>
-              <input id="productSearch" type="search" placeholder="Un petit quelque chose ?" />
-              <kbd>⌘ K</kbd>
-            </label>
-          </div>
-        </div>
-        <div class="product-meta">
-          <span id="productCount">Nos coups de cœur</span>
-          <button class="sort-button" type="button">Les plus populaires <span aria-hidden="true">⌄</span></button>
-        </div>
-        <div class="product-grid" id="productGrid" aria-live="polite">
-          <article class="product-card" data-category="Gastronomie" data-search="café pétion gastronomie haïti">
-            <div class="product-image product-image-coffee">
-              <span class="product-badge badge-new">NOUVEAU</span>
-              <span class="product-illustration coffee-illustration">☕</span>
-              <span class="product-decoration coffee-beans">● ●</span>
-              <button class="favorite-button" type="button" aria-label="Ajouter Café Pétion aux favoris">♡</button>
-            </div>
-            <div class="product-info">
-              <div class="product-store"><span class="store-dot dot-haiti"></span> Ti Marché <span class="origin">· Port-au-Prince</span></div>
-              <h3>Café Pétion — torréfaction artisanale</h3>
-              <div class="product-bottom"><strong class="price" data-do="RD$ 485" data-ht="G 1 050">RD$ 485</strong><span class="review">★ 4.9 <small>(28)</small></span></div>
-            </div>
-          </article>
-          <article class="product-card" data-category="Mode" data-search="sac tressé atelier lakou mode république dominicaine">
-            <div class="product-image product-image-bag">
-              <span class="product-illustration bag-illustration">👜</span>
-              <span class="woven-sun"></span>
-              <button class="favorite-button" type="button" aria-label="Ajouter Sac Lakou aux favoris">♡</button>
-            </div>
-            <div class="product-info">
-              <div class="product-store"><span class="store-dot dot-dom"></span> Atelier Lakou <span class="origin">· Santiago</span></div>
-              <h3>Sac tressé Lakou — édition soleil</h3>
-              <div class="product-bottom"><strong class="price" data-do="RD$ 2 350" data-ht="G 5 100">RD$ 2 350</strong><span class="review">★ 5.0 <small>(16)</small></span></div>
-            </div>
-          </article>
-          <article class="product-card" data-category="Beauté" data-search="huile moringa beauté naturel fleur des îles haïti">
-            <div class="product-image product-image-oil">
-              <span class="product-badge badge-loved">BIEN AIMÉ</span>
-              <span class="product-illustration oil-illustration">🧴</span>
-              <span class="leaf leaf-one">✦</span><span class="leaf leaf-two">✦</span>
-              <button class="favorite-button" type="button" aria-label="Ajouter Huile Moringa aux favoris">♡</button>
-            </div>
-            <div class="product-info">
-              <div class="product-store"><span class="store-dot dot-haiti"></span> Fleur des îles <span class="origin">· Les Cayes</span></div>
-              <h3>Huile de moringa — 100% pure</h3>
-              <div class="product-bottom"><strong class="price" data-do="RD$ 720" data-ht="G 1 560">RD$ 720</strong><span class="review">★ 4.8 <small>(41)</small></span></div>
-            </div>
-          </article>
-          <article class="product-card" data-category="Maison" data-search="céramique bol terre maison argile bella santo domingo">
-            <div class="product-image product-image-bowl">
-              <span class="product-illustration bowl-illustration">🏺</span>
-              <span class="bowl-sun"></span>
-              <button class="favorite-button" type="button" aria-label="Ajouter Bol en terre aux favoris">♡</button>
-            </div>
-            <div class="product-info">
-              <div class="product-store"><span class="store-dot dot-dom"></span> Hecho con Bella <span class="origin">· Santo Domingo</span></div>
-              <h3>Bol en terre — collection Tierra</h3>
-              <div class="product-bottom"><strong class="price" data-do="RD$ 1 200" data-ht="G 2 600">RD$ 1 200</strong><span class="review">★ 4.9 <small>(12)</small></span></div>
-            </div>
-          </article>
-        </div>
-        <div class="empty-state" id="emptyState" hidden>
-          <span>☁</span>
-          <strong>Pas encore de trouvaille</strong>
-          <p>Essayez un autre mot ou explorez toutes les catégories.</p>
-        </div>
-        <div class="center-action"><button class="button button-outline" type="button" id="showAllProducts">Explorer tous les produits <span aria-hidden="true">→</span></button></div>
-      </section>
-
-      <section class="seller-banner section-shell" id="vendeurs">
-        <div class="seller-banner-art" aria-hidden="true">
-          <div class="seller-sun"></div><span class="seller-star star-a">✳</span><span class="seller-star star-b">✦</span>
-          <div class="seller-bag">🛍️</div><span class="seller-citrus">🍊</span>
-        </div>
-        <div class="seller-banner-copy">
-          <div class="eyebrow eyebrow-light"><span class="eyebrow-line"></span> C'EST AUSSI VOTRE MARCHÉ</div>
-          <h2>Votre talent mérite<br />d'être <em>vu.</em></h2>
-          <p>Ouvrez votre boutique sur Eddy Market. On s'occupe des outils; vous, de faire ce que vous faites de mieux.</p>
-          <button class="button button-light button-large" type="button" data-view="dashboard">Ouvrir mon espace vendeur <span aria-hidden="true">↗</span></button>
-        </div>
-        <div class="seller-banner-note"><span>🇭🇹</span><span>LOCAL<br />ET FIER</span><i>✳</i></div>
-      </section>
-    </main>
-
-    <main id="dashboardView" class="dashboard-view" hidden>
-      <div class="dashboard-shell">
-        <aside class="dashboard-sidebar">
-          <a class="brand dashboard-brand" href="#" data-view="marketplace"><span class="brand-mark">e</span><span>eddy<span class="brand-light">market</span></span></a>
-          <div class="sidebar-label">ESPACE VENDEUR</div>
-          <button class="sidebar-link active" type="button"><span>▦</span> Vue d'ensemble</button>
-          <button class="sidebar-link" type="button"><span>□</span> Commandes <span class="sidebar-count">4</span></button>
-          <button class="sidebar-link" type="button"><span>◇</span> Produits</button>
-          <button class="sidebar-link" type="button"><span>⌂</span> Ma boutique</button>
-          <div class="sidebar-bottom">
-            <div class="seller-profile"><span class="profile-avatar">T</span><span><strong>Ti Marché</strong><small>Port-au-Prince, HT</small></span><span class="profile-menu">···</span></div>
-            <button class="sidebar-link sidebar-back" type="button" data-view="marketplace"><span>↖</span> Retour à la marketplace</button>
-          </div>
-        </aside>
-        <section class="dashboard-content">
-          <div class="dashboard-topbar">
-            <div class="breadcrumb">Mon espace <span>/</span> Vue d'ensemble</div>
-            <div class="dashboard-top-actions"><span class="dashboard-live"><i></i> Votre boutique est en ligne</span><button class="dashboard-notice" type="button" aria-label="Notifications">♧<b></b></button></div>
-          </div>
-          <div class="dashboard-welcome">
-            <div><div class="eyebrow"><span class="eyebrow-line"></span> <span id="dashboardDate">AUJOURD'HUI</span></div><h1>Bon retour, Ti Marché <span>✳</span></h1><p>Voici ce qui se passe dans votre boutique aujourd'hui.</p></div>
-            <button class="button button-dark" type="button" id="addProductButton">＋ Ajouter un produit</button>
-          </div>
-          <div class="dashboard-stats">
-            <article class="stat-card"><div class="stat-label">Ventes du mois <span>ⓘ</span></div><strong>RD$ 48 250</strong><small class="stat-change positive">↗ 12,8% <span>vs. le mois dernier</span></small><div class="mini-chart chart-green"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></article>
-            <article class="stat-card"><div class="stat-label">Commandes <span>ⓘ</span></div><strong>32 <small class="stat-secondary">commandes</small></strong><small class="stat-change positive">↗ 8,4% <span>vs. le mois dernier</span></small><div class="mini-chart chart-orange"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></article>
-            <article class="stat-card"><div class="stat-label">Visites de la boutique <span>ⓘ</span></div><strong>1 284</strong><small class="stat-change positive">↗ 18,2% <span>vs. le mois dernier</span></small><div class="mini-chart chart-blue"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></article>
-            <article class="stat-card"><div class="stat-label">À expédier <span>ⓘ</span></div><strong>4 <small class="stat-secondary">commandes</small></strong><small class="stat-change neutral">À traiter aujourd'hui</small><div class="shipping-icon">📦</div></article>
-          </div>
-          <div class="dashboard-panels">
-            <section class="dashboard-panel sales-panel">
-              <div class="panel-heading"><div><h2>Vos ventes</h2><p>Suivez la santé de votre boutique.</p></div><button class="period-select" type="button">7 derniers jours <span>⌄</span></button></div>
-              <div class="chart-legend"><span><i class="legend-primary"></i> Cette semaine</span><span><i class="legend-muted"></i> Semaine dernière</span></div>
-              <div class="sales-chart">
-                <div class="chart-y-labels"><span>RD$ 8k</span><span>RD$ 6k</span><span>RD$ 4k</span><span>RD$ 2k</span><span>RD$ 0</span></div>
-                <svg viewBox="0 0 620 190" preserveAspectRatio="none" role="img" aria-label="Graphique des ventes des sept derniers jours">
-                  <defs><linearGradient id="areaFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#208a69" stop-opacity=".18"/><stop offset="100%" stop-color="#208a69" stop-opacity="0"/></linearGradient></defs>
-                  <path d="M0 150 C38 135 45 114 88 130 S153 146 178 100 S240 117 265 87 S320 105 352 73 S401 102 438 60 S493 92 525 44 S576 66 620 20 L620 190 L0 190 Z" fill="url(#areaFill)"/>
-                  <path d="M0 150 C38 135 45 114 88 130 S153 146 178 100 S240 117 265 87 S320 105 352 73 S401 102 438 60 S493 92 525 44 S576 66 620 20" fill="none" stroke="#208a69" stroke-width="3" vector-effect="non-scaling-stroke"/>
-                  <path d="M0 163 C35 155 62 162 88 148 S147 164 178 140 S237 147 265 131 S324 144 352 120 S405 143 438 115 S492 130 525 108 S582 117 620 92" fill="none" stroke="#cdd2cc" stroke-width="2" stroke-dasharray="4 5" vector-effect="non-scaling-stroke"/>
-                </svg>
-                <div class="chart-x-labels"><span>Lun</span><span>Mar</span><span>Mer</span><span>Jeu</span><span>Ven</span><span>Sam</span><span>Dim</span></div>
-              </div>
-            </section>
-            <section class="dashboard-panel orders-panel">
-              <div class="panel-heading"><div><h2>Commandes récentes</h2><p>Les dernières nouvelles de vos clients.</p></div><button class="panel-link" type="button">Tout voir <span>→</span></button></div>
-              <div class="order-list">
-                <div class="order-row"><span class="order-avatar order-avatar-one">MC</span><span class="order-customer"><strong>Marie C.</strong><small>#EM-1032 · Il y a 12 min</small></span><span class="order-amount">RD$ 1 455</span><span class="order-status status-pending">À expédier</span></div>
-                <div class="order-row"><span class="order-avatar order-avatar-two">JL</span><span class="order-customer"><strong>Jean L.</strong><small>#EM-1031 · Il y a 1 h</small></span><span class="order-amount">RD$ 970</span><span class="order-status status-progress">En préparation</span></div>
-                <div class="order-row"><span class="order-avatar order-avatar-three">AS</span><span class="order-customer"><strong>Ana S.</strong><small>#EM-1030 · Il y a 3 h</small></span><span class="order-amount">RD$ 2 910</span><span class="order-status status-complete">Expédiée</span></div>
-                <div class="order-row"><span class="order-avatar order-avatar-four">PM</span><span class="order-customer"><strong>Paul M.</strong><small>#EM-1029 · Hier</small></span><span class="order-amount">RD$ 485</span><span class="order-status status-complete">Expédiée</span></div>
-              </div>
-            </section>
-          </div>
-          <div class="dashboard-bottom">
-            <div class="dashboard-tip"><span class="tip-icon">✳</span><span><strong>Petit conseil pour aujourd'hui</strong><small>Ajoutez de belles photos à vos produits pour attirer plus de clients.</small></span><button type="button" aria-label="Fermer le conseil">×</button></div>
-            <div class="dashboard-help">Besoin d'aide ? <a href="mailto:bonjour@eddymarket.com">On est là pour vous <span>↗</span></a></div>
-          </div>
-        </section>
+      <div class="hero-note">UN MARCHÉ. DES MILLIERS DE POSSIBILITÉS.</div>
+    </div>
+    <div class="hero-gallery">
+      <div class="gallery-tile">
+        <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1200&auto=format&fit=crop&q=85" alt="Collection mode">
+        <span class="gallery-pill">STYLE & TENDANCES</span>
+        <div class="tile-caption"><small>Nouvelle sélection</small><strong>La mode</strong></div>
       </div>
-    </main>
-
-    <footer class="site-footer">
-      <div class="footer-main section-shell">
-        <div class="footer-brand-block"><a class="brand" href="#"><span class="brand-mark">e</span><span>eddy<span class="brand-light">market</span></span></a><p>Les belles choses de chez nous,<br />à portée de clic.</p><div class="socials"><a href="#instagram" aria-label="Instagram">ig</a><a href="#facebook" aria-label="Facebook">f</a><a href="#tiktok" aria-label="TikTok">♪</a></div></div>
-        <div class="footer-column"><strong>Explorer</strong><a href="#produits">Tous les produits</a><a href="#categories">Catégories</a><a href="#vendeurs">Nos vendeurs</a></div>
-        <div class="footer-column"><strong>Vendre avec nous</strong><a href="#vendeurs">Ouvrir une boutique</a><a href="#vendeurs">Comment ça marche</a><a href="#vendeurs">Nos tarifs</a></div>
-        <div class="footer-column"><strong>On vous écoute</strong><a href="mailto:bonjour@eddymarket.com">Centre d'aide</a><a href="mailto:bonjour@eddymarket.com">Nous contacter</a><a href="#faq">Questions fréquentes</a></div>
-        <div class="footer-newsletter"><strong>Une bonne nouvelle de temps en temps.</strong><p>Des trouvailles locales et des histoires qui font du bien.</p><form id="newsletterForm"><label class="sr-only" for="newsletterEmail">Votre adresse e-mail</label><input id="newsletterEmail" type="email" placeholder="Votre adresse e-mail" required /><button type="submit" aria-label="S'inscrire">→</button></form><span class="newsletter-message" id="newsletterMessage" aria-live="polite"></span></div>
+      <div class="gallery-tile">
+        <img src="https://images.unsplash.com/photo-1556228720-195a672e8a03?w=1200&auto=format&fit=crop&q=85" alt="Beauté et soin">
+        <div class="tile-caption"><small>Prendre soin de soi</small><strong>Beauté</strong></div>
       </div>
-      <div class="footer-bottom section-shell"><span>© 2025 Eddy Market. Fait avec <b>♥</b> dans les Caraïbes.</span><div><a href="#confidentialite">Confidentialité</a><a href="#conditions">Conditions d'utilisation</a><span>🇭🇹 &nbsp; 🇩🇴</span></div></div>
-    </footer>
-    <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  </body>
+      <div class="gallery-tile">
+        <img src="https://images.unsplash.com/photo-1494438639946-1ebd1d20bf85?w=1200&auto=format&fit=crop&q=85" alt="Décoration maison">
+        <div class="tile-caption"><small>Un espace à aimer</small><strong>Maison</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container section" id="categories">
+    <div class="section-head">
+      <div><div class="section-eyebrow">Explorez nos univers</div><h2 class="section-title">Trouvez votre inspiration.</h2><p class="section-sub">Des idées pour chaque style et chaque envie.</p></div>
+      <a class="text-link" href="#products" onclick="goProducts()">Tout découvrir ↗</a>
+    </div>
+    <div class="category-grid">
+
+  <article class="category-card" onclick="filterCategory('Mode')">
+    <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1200&auto=format&fit=crop&q=85" alt="Mode">
+    <div class="category-info">
+      <span>Style & tendances</span>
+      <h3>Mode</h3>
+    </div>
+  </article>
+
+  <article class="category-card" onclick="filterCategory('Maison')">
+    <img src="https://images.unsplash.com/photo-1494438639946-1ebd1d20bf85?w=1200&auto=format&fit=crop&q=85" alt="Maison">
+    <div class="category-info">
+      <span>Décoration & confort</span>
+      <h3>Maison</h3>
+    </div>
+  </article>
+
+  <article class="category-card" onclick="filterCategory('Beauté')">
+    <img src="https://images.unsplash.com/photo-1556228720-195a672e8a03?w=1200&auto=format&fit=crop&q=85" alt="Beauté">
+    <div class="category-info">
+      <span>Rituel & soin</span>
+      <h3>Beauté</h3>
+    </div>
+  </article>
+
+  <article class="category-card" onclick="filterCategory('Électronique')">
+    <img src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=1200&auto=format&fit=crop&q=85" alt="Électronique">
+    <div class="category-info">
+      <span>Innovation & technologie</span>
+      <h3>Électronique</h3>
+    </div>
+  </article>
+
+</div><div class="category-grid">
+
+  <article class="category-card" onclick="filterCategory('Mode')">
+    <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1200&auto=format&fit=crop&q=85" alt="Mode">
+    <div class="category-info">
+      <span>Style & tendances</span>
+      <h3>Mode</h3>
+    </div>
+  </article>
+
+  <article class="category-card" onclick="filterCategory('Maison')">
+    <img src="https://images.unsplash.com/photo-1494438639946-1ebd1d20bf85?w=1200&auto=format&fit=crop&q=85" alt="Maison">
+    <div class="category-info">
+      <span>Décoration & confort</span>
+      <h3>Maison</h3>
+    </div>
+  </article>
+
+  <article class="category-card" onclick="filterCategory('Beauté')">
+    <img src="https://images.unsplash.com/photo-1556228720-195a672e8a03?w=1200&auto=format&fit=crop&q=85" alt="Beauté">
+    <div class="category-info">
+      <span>Rituel & soin</span>
+      <h3>Beauté</h3>
+    </div>
+  </article>
+
+  <article class="category-card" onclick="filterCategory('Électronique')">
+    <img src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=1200&auto=format&fit=crop&q=85" alt="Électronique">
+    <div class="category-info">
+      <span>Innovation & technologie</span>
+      <h3>Électronique</h3>
+    </div>
+  </article>
+
+</div>
+
+  <section class="container section" id="products">
+    <div class="section-head">
+      <div><div class="section-eyebrow">La sélection Eddy Market</div><h2 class="section-title">À découvrir maintenant.</h2><p class="section-sub">Les nouveautés proposées par nos boutiques.</p></div>
+      <span class="text-link" id="productCount">Chargement…</span>
+    </div>
+    <div class="products-toolbar">
+      <button class="filter active" onclick="filterCategory('Tous',this)">Tout</button>
+      <button class="filter" onclick="filterCategory('Mode',this)">Mode</button>
+      <button class="filter" onclick="filterCategory('Maison',this)">Maison</button>
+      <button class="filter" onclick="filterCategory('Beauté',this)">Beauté</button>
+      <button class="filter" onclick="filterCategory('Électronique',this)">Électronique</button>
+      <button class="filter" onclick="filterCategory('Autre',this)">Autre</button>
+    </div>
+    <div class="product-grid" id="productList"><div class="loading">Chargement des produits…</div></div>
+  </section>
+
+  <section class="container seller-strip" id="seller">
+    <div>
+      <div class="kicker">Eddy Market pour les entrepreneurs</div>
+      <h2>Développez votre activité.</h2>
+      <p>Votre boutique mérite sa place ici. Rejoignez EDDY MARKET, créez votre boutique et présentez vos produits à de nouveaux clients.</p>
+    </div>
+    <button class="btn btn-primary" onclick="openAccount('signup')">Ouvrir ma boutique ↗</button>
+  </section>
+
+  <section class="container benefit-row">
+    <article class="benefit"><div class="benefit-icon">✦</div><h3>Plusieurs boutiques</h3><p>Découvrez les produits de différents vendeurs réunis au même endroit.</p></article>
+    <article class="benefit"><div class="benefit-icon">◇</div><h3>Des univers variés</h3><p>Mode, maison, beauté et technologie : trouvez ce qui vous plaît.</p></article>
+    <article class="benefit"><div class="benefit-icon">✓</div><h3>Un parcours simple</h3><p>Explorez les produits et contactez directement la boutique qui les propose.</p></article>
+  </section>
+</main>
+
+<section class="container page" id="dashboard">
+  <div class="section-eyebrow">Espace vendeur</div>
+  <h1 class="page-title">Bienvenue dans votre boutique.</h1>
+  <p class="page-lead" id="vendorWelcome">Gérez vos produits et développez votre activité sur EDDY MARKET.</p>
+  <div class="stats">
+    <div class="stat"><small>Mes produits</small><strong id="myProductCount">0</strong></div>
+    <div class="stat"><small>Statut boutique</small><strong style="font-size:15px;color:var(--cyan)">Active</strong></div>
+    <div class="stat"><small>Commission</small><strong style="font-size:15px">À définir</strong></div>
+  </div>
+  <div class="panel">
+    <h2>Ajouter un produit</h2>
+    <form id="productForm" onsubmit="addProduct(event)">
+      <div class="form-grid">
+        <div class="field"><label>Nom du produit</label><input id="productName" required maxlength="120" placeholder="Ex. Sac élégant"></div>
+        <div class="field"><label>Catégorie</label><select id="productCategory"><option>Mode</option><option>Maison</option><option>Beauté</option><option>Électronique</option><option>Autre</option></select></div>
+        <div class="field"><label>Prix (DOP)</label><input id="productPrice" type="number" min="0" step="0.01" required placeholder="0.00"></div>
+        <div class="field"><label>Stock</label><input id="productStock" type="number" min="0" step="1" value="1" required></div>
+        <div class="field full"><label>URL de l'image du produit</label><input id="productImage" type="url" placeholder="https://..."></div>
+        <div class="field full"><label>Description</label><textarea id="productDescription" maxlength="1000" placeholder="Décrivez votre produit..."></textarea></div>
+      </div>
+      <button class="btn btn-primary" id="publishButton" type="submit">Publier le produit ↗</button>
+    </form>
+  </div>
+  <div class="panel">
+    <h2>Mes produits publiés</h2>
+    <div class="seller-product-list" id="sellerProductList"><div class="loading">Chargement…</div></div>
+  </div>
+  <button class="btn btn-ghost" onclick="logout()">Se déconnecter</button>
+  <button class="btn btn-ghost" onclick="goHome()">Retour à l'accueil</button>
+</section>
+
+<section class="container page" id="storePage">
+  <div class="shop-head"><div class="section-eyebrow">Boutique EDDY MARKET</div><h1 class="page-title" id="publicStoreName">Boutique</h1><p id="publicStoreEmail"></p></div>
+  <div class="section-head"><div><h2 class="section-title">Les produits de la boutique</h2></div><button class="btn btn-ghost" onclick="goHome()">← Accueil</button></div>
+  <div class="product-grid" id="storeProductList"></div>
+</section>
+
+<div class="modal-backdrop" id="accountModal" onclick="if(event.target===this)closeAccount()">
+  <div class="modal">
+    <div class="modal-top"><h2 id="modalTitle">Connexion</h2><button class="modal-close" onclick="closeAccount()">×</button></div>
+    <p id="modalDescription">Connectez-vous à votre espace vendeur EDDY MARKET.</p>
+    <form id="accountForm" onsubmit="handleAccount(event)">
+      <div class="field" id="shopNameField" style="display:none"><label>Nom de votre boutique</label><input id="shopName" maxlength="80" placeholder="Ex. DarlaStore"></div>
+      <div class="field"><label>Adresse e-mail</label><input id="accountEmail" type="email" autocomplete="email" required placeholder="vous@exemple.com"></div>
+      <div class="field"><label>Mot de passe</label><input id="accountPassword" type="password" minlength="6" autocomplete="current-password" required placeholder="6 caractères minimum"></div>
+      <button class="btn btn-primary" id="accountSubmit" type="submit">Se connecter</button>
+    </form>
+    <div class="modal-switch"><span id="switchText">Vous n'avez pas de compte ?</span> <button id="switchButton" onclick="switchMode()">Créer un compte</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<footer class="footer"><div class="container footer-inner"><strong>EDDY MARKET</strong><span>© 2027 EDDY MARKET — Tous droits réservés.</span><span>Le marché de toutes vos envies.</span></div></footer>
+
+<script>
+/* Connexion Supabase du projet EDDY MARKET */
+const SUPABASE_URL = "https://ogqxokfkkjzyzycwmipj.supabase.co";
+const SUPABASE_KEY = "sb_publishable_tFc4mzuX3WUX9MXszqDuig_inwUybXp";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let currentUser = null;
+let currentVendor = null;
+let allProducts = [];
+let accountMode = "login";
+let activeCategory = "Tous";
+
+const $ = id => document.getElementById(id);
+const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeImage = value => {
+  const url = String(value || "").trim();
+  return /^https?:\/\/[^ "'<>]+$/i.test(url) ? url : "images/produit-defaut.svg";
+};
+const slugify = value => String(value || "boutique").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+function toast(message){$("toast").textContent=message;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),3500)}
+function toggleMenu(){$("navLinks").classList.toggle("open")}
+function closeMenu(){$("navLinks").classList.remove("open")}
+function goHome(){closeMenu();$("homePage").style.display="block";$("dashboard").classList.remove("active");$("storePage").classList.remove("active");window.scrollTo({top:0,behavior:"smooth"});location.hash="home"}
+function goProducts(){goHome();setTimeout(()=>$("products").scrollIntoView({behavior:"smooth"}),60)}
+function goCategories(){goHome();setTimeout(()=>$("categories").scrollIntoView({behavior:"smooth"}),60)}
+function goSeller(){goHome();setTimeout(()=>$("seller").scrollIntoView({behavior:"smooth"}),60)}
+function showPage(id){$("homePage").style.display="none";$("dashboard").classList.remove("active");$("storePage").classList.remove("active");$(id).classList.add("active");window.scrollTo({top:0,behavior:"smooth"})}
+function goDashboard(){if(!currentUser){openAccount();return}showPage("dashboard");loadSellerProducts()}
+function openAccount(mode){accountMode=mode||"login";renderAccountMode();$("accountModal").classList.add("open")}
+function closeAccount(){$("accountModal").classList.remove("open")}
+function switchMode(){accountMode=accountMode==="login"?"signup":"login";renderAccountMode()}
+function renderAccountMode(){
+ const signup=accountMode==="signup";
+ $("modalTitle").textContent=signup?"Créer votre boutique":"Connexion";
+ $("modalDescription").textContent=signup?"Créez votre compte vendeur pour publier vos produits sur EDDY MARKET.":"Connectez-vous à votre espace vendeur EDDY MARKET.";
+ $("shopNameField").style.display=signup?"flex":"none";
+ $("shopName").required=signup;
+ $("accountSubmit").textContent=signup?"Créer mon compte":"Se connecter";
+ $("switchText").textContent=signup?"Vous avez déjà un compte ?":"Vous n'avez pas de compte ?";
+ $("switchButton").textContent=signup?"Se connecter":"Créer un compte";
+}
+async function ensureVendor(user,shopName){
+ const {data:existing,error:findError}=await db.from("vendeurs").select("*").eq("id",user.id).maybeSingle();
+ if(findError)throw findError;
+ if(existing){currentVendor=existing;return existing}
+ const name=shopName||user.user_metadata?.nom_boutique||user.email.split("@")[0];
+ const slug=slugify(name)+"-"+user.id.slice(0,6);
+ const {data,error}=await db.from("vendeurs").insert({id:user.id,nom_boutique:name,email:user.email,statut:"actif",slug}).select().single();
+ if(error)throw error;
+ currentVendor=data;return data;
+}
+async function handleAccount(event){
+ event.preventDefault();
+ const email=$("accountEmail").value.trim();
+ const password=$("accountPassword").value;
+ const button=$("accountSubmit");button.disabled=true;button.textContent="Patientez…";
+ try{
+  if(accountMode==="signup"){
+   const {data,error}=await db.auth.signUp({email,password,options:{data:{nom_boutique:$("shopName").value.trim()}}});
+   if(error)throw error;
+   if(data.user && data.session){
+    currentUser=data.user;await ensureVendor(data.user,$("shopName").value.trim());await afterLogin();
+   }else{toast("Compte créé. Vérifiez votre e-mail pour confirmer l'inscription.");closeAccount()}
+  }else{
+   const {data,error}=await db.auth.signInWithPassword({email,password});
+   if(error)throw error;
+   currentUser=data.user;await ensureVendor(data.user);await afterLogin();
+  }
+ }catch(error){console.error(error);toast(error.message||"Une erreur est survenue.")}
+ finally{button.disabled=false;renderAccountMode()}
+}
+async function afterLogin(){closeAccount();updateAccountUI();toast("Connexion réussie !");goDashboard()}
+function updateAccountUI(){
+ $("accountButton").textContent=currentUser?"Déconnexion":"Connexion";
+ $("accountButton").onclick=currentUser?logout:()=>openAccount();
+ $("dashboardButton").style.display=currentUser?"inline-flex":"none";
+}
+async function logout(){
+ const {error}=await db.auth.signOut();if(error){toast(error.message);return}
+ currentUser=null;currentVendor=null;updateAccountUI();toast("Vous êtes déconnecté.");goHome()
+}
+async function refreshSession(){
+ const {data:{session}}=await db.auth.getSession();
+ currentUser=session?.user||null;
+ if(currentUser){try{await ensureVendor(currentUser)}catch(error){console.error(error);toast("Impossible de charger votre boutique.")}}
+ updateAccountUI();
+}
+function formatPrice(price){return new Intl.NumberFormat("fr-FR",{style:"currency",currency:"DOP",maximumFractionDigits:0}).format(Number(price)||0)}
+function renderProductCard(p){
+ return `<article class="product-card">
+  <div class="product-photo"><img src="${escapeHTML(safeImage(p.image_url))}" alt="${escapeHTML(p.nom)}" loading="lazy"><span class="product-tag">${escapeHTML(p.categorie||"Autre")}</span></div>
+  <div class="product-body"><div class="product-category">${escapeHTML(p.categorie||"Autre")}</div><h3>${escapeHTML(p.nom)}</h3><p class="product-description">${escapeHTML(p.description||"Découvrez ce produit sur EDDY MARKET.")}</p><div class="product-bottom"><span class="product-price">${formatPrice(p.prix)}</span><button class="product-buy" onclick="contactSeller('${escapeHTML(p.vendeur_id)}')">Voir boutique</button></div></div>
+ </article>`;
+}
+async function loadProducts(){
+ const list=$("productList");
+ const {data,error}=await db.from("produits").select("*").eq("actif",true).order("created_at",{ascending:false}).limit(40);
+ if(error){console.error(error);list.innerHTML='<div class="empty-state">Impossible de charger les produits. Vérifiez les autorisations Supabase de la table produits.</div>';$("productCount").textContent="";return}
+ allProducts=data||[];$("productCount").textContent=allProducts.length+" produit(s)";
+ renderProducts();
+}
+function renderProducts(){
+ const filtered=activeCategory==="Tous"?allProducts:allProducts.filter(p=>(p.categorie||"Autre").toLowerCase()===activeCategory.toLowerCase());
+ $("productList").innerHTML=filtered.length?filtered.map(renderProductCard).join(""):'<div class="empty-state">Aucun produit dans cette catégorie pour le moment.</div>';
+}
+function filterCategory(category,button){
+ activeCategory=category;
+ document.querySelectorAll(".products-toolbar .filter").forEach(b=>b.classList.toggle("active",b.textContent.trim().toLowerCase()===category.toLowerCase()||(category==="Tous"&&b.textContent.trim()==="Tout")));
+ if(button){document.querySelectorAll(".products-toolbar .filter").forEach(b=>b.classList.remove("active"));button.classList.add("active")}
+ goProducts();renderProducts();
+}
+async function contactSeller(vendorId){
+  const product = allProducts.find(p => p.vendeur_id === vendorId);
+
+  if(!product){
+    toast("Boutique introuvable.");
+    return;
+  }
+
+  const {data: vendor, error} = await db
+    .from("vendeurs")
+    .select("slug")
+    .eq("id", vendorId)
+    .maybeSingle();
+
+  if(error || !vendor){
+    toast("Impossible de trouver cette boutique.");
+    return;
+  }
+
+  location.hash = "#/shop/" + encodeURIComponent(vendor.slug);
+  await openPublicStore(vendor.slug);
+}
+async function loadSellerProducts(){
+ if(!currentUser)return;
+ $("vendorWelcome").textContent="Gérez les produits de "+(currentVendor?.nom_boutique||"votre boutique")+".";
+ const {data,error}=await db.from("produits").select("*").eq("vendeur_id",currentUser.id).order("created_at",{ascending:false});
+ if(error){console.error(error);$("sellerProductList").innerHTML='<div class="loading">Erreur de chargement. Vérifiez les règles d’accès Supabase.</div>';return}
+ const products=data||[];$("myProductCount").textContent=products.length;
+ $("sellerProductList").innerHTML=products.length?products.map(p=>`<div class="seller-product"><img src="${escapeHTML(safeImage(p.image_url))}" alt=""><div class="seller-product-info"><strong>${escapeHTML(p.nom)}</strong><small>${formatPrice(p.prix)} · Stock : ${Number(p.stock)||0}</small></div><button class="delete-btn" onclick="deleteProduct('${escapeHTML(p.id)}')">Supprimer</button></div>`).join(""):'<div class="loading">Vous n’avez pas encore publié de produit.</div>';
+}
+async function addProduct(event){
+ event.preventDefault();if(!currentUser){openAccount();return}
+ const button=$("publishButton");button.disabled=true;button.textContent="Publication…";
+ const product={nom:$("productName").value.trim(),description:$("productDescription").value.trim(),categorie:$("productCategory").value,prix:Number($("productPrice").value),stock:Number($("productStock").value),image_url:$("productImage").value.trim()||null,actif:true,vendeur_id:currentUser.id};
+ try{
+  const {error}=await db.from("produits").insert(product);if(error)throw error;
+  $("productForm").reset();$("productStock").value=1;toast("Produit publié avec succès !");await loadSellerProducts();await loadProducts();
+ }catch(error){console.error(error);toast(error.message||"Impossible de publier le produit.")}
+ finally{button.disabled=false;button.textContent="Publier le produit ↗"}
+}
+async function deleteProduct(id){
+ if(!confirm("Supprimer ce produit ?"))return;
+ const {error}=await db.from("produits").delete().eq("id",id).eq("vendeur_id",currentUser.id);
+ if(error){toast(error.message);return}
+ toast("Produit supprimé.");await loadSellerProducts();await loadProducts();
+}
+async function openPublicStore(slug){
+ const {data:vendor,error}=await db.from("vendeurs").select("*").eq("slug",slug).maybeSingle();
+ if(error||!vendor){toast("Boutique introuvable.");goHome();return}
+ $("publicStoreName").textContent=vendor.nom_boutique;
+ $("publicStoreEmail").textContent="Découvrez les produits de cette boutique.";
+ const {data,error:productError}=await db.from("produits").select("*").eq("vendeur_id",vendor.id).eq("actif",true).order("created_at",{ascending:false});
+ $("storeProductList").innerHTML=productError?'<div class="empty-state">Impossible de charger les produits.</div>':(data?.length?data.map(renderProductCard).join(""):'<div class="empty-state">Cette boutique n’a pas encore publié de produits.</div>');
+ showPage("storePage");
+}
+db.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;updateAccountUI()});
+(async function init(){
+ await refreshSession();
+ await loadProducts();
+ const hash=location.hash;
+ const match=hash.match(/^#\/shop\/(.+)$/);
+ if(match)openPublicStore(decodeURIComponent(match[1]));
+})();
+</script>
+</body>
 </html>
