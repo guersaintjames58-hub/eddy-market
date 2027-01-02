@@ -579,9 +579,7 @@ function renderProductCard(p){
    </div>
   </div>
  </article>`;
-}
-
-  🛒 Ajouter                                                   
+}                                                  
 function addToCart(productId){
   const product = allProducts.find(p => String(p.id) === String(productId));
 
@@ -598,8 +596,9 @@ function addToCart(productId){
     cart.push({...product, quantity:1});
   }
 
-  $("cartCount").textContent = cart.reduce((sum,p) => sum + p.quantity, 0);
-  toast("Produit ajouté au panier !");
+ $("cartCount").textContent = cart.reduce((sum,p) => sum + p.quantity, 0);
+renderCart();
+toast("Produit ajouté au panier !");
 }
 async function loadProducts(){
  const list=$("productList");
