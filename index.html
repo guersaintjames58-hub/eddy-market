@@ -294,7 +294,7 @@ img{display:block;max-width:100%}
     </article>
 
     <article class="gallery-card" onclick="filterCategory('Beauté')">
-      <img src="https://images.unsplash.com/photo-1596462502278-27bfdc40348?w=1200&auto=format&fit=crop&q=85" alt="Beauté">
+      <img src="https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=1200&auto=format&fit=crop&q=85" alt="Beauté">
       <div class="gallery-overlay">
         <span>Rituel & soin</span>
         <h3>Beauté</h3>
@@ -564,13 +564,24 @@ async function refreshSession(){
 }
 function formatPrice(price){return new Intl.NumberFormat("fr-FR",{style:"currency",currency:"DOP",maximumFractionDigits:0}).format(Number(price)||0)}
 function renderProductCard(p){
- return `<article class="pro<button class="product-buy" onclick="addToCart('${escapeHTML(p.id)}')">
-  🛒 Ajouter
-</button>duct-card">
-  <div class="product-photo"><img src="${escapeHTML(safeImage(p.image_url))}" alt="${escapeHTML(p.nom)}" loading="lazy"><span class="product-tag">${escapeHTML(p.categorie||"Autre")}</span></div>
-  <div class="product-body"><div class="product-category">${escapeHTML(p.categorie||"Autre")}</div><h3>${escapeHTML(p.nom)}</h3><p class="product-description">${escapeHTML(p.description||"Découvrez ce produit sur EDDY MARKET.")}</p><div class="product-bottom"><span class="product-price">${formatPrice(p.prix)}</span></div></div>
+ return `<article class="product-card">
+  <div class="product-photo">
+   <img src="${escapeHTML(safeImage(p.image_url))}" alt="${escapeHTML(p.nom)}" loading="lazy">
+   <span class="product-tag">${escapeHTML(p.categorie||"Autre")}</span>
+  </div>
+  <div class="product-body">
+   <div class="product-category">${escapeHTML(p.categorie||"Autre")}</div>
+   <h3>${escapeHTML(p.nom)}</h3>
+   <p class="product-description">${escapeHTML(p.description||"Découvrez ce produit sur EDDY MARKET.")}</p>
+   <div class="product-bottom">
+    <span class="product-price">${formatPrice(p.prix)}</span>
+    <button class="product-buy" onclick="addToCart('${escapeHTML(p.id)}')">🛒 Ajouter</button>
+   </div>
+  </div>
  </article>`;
 }
+
+  🛒 Ajouter                                                   
 function addToCart(productId){
   const product = allProducts.find(p => String(p.id) === String(productId));
 
